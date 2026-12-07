@@ -32,7 +32,7 @@ class FreeagentOrderSync
             'canPush' => $invoice === null && \in_array($order['status'], self::PUSHABLE_STATUSES, true),
         ];
 
-        $cspNonce = \Osmium\Core\OsmiumSecurity::requestNonce(); // The view's inline script is blocked without it
+        $cspNonce = (\class_exists(\Osmium\Core\Security::class) ? \Osmium\Core\Security::requestNonce() : \Osmium\Core\OsmiumSecurity::requestNonce()); // The view's inline script is blocked without it
 
         \ob_start();
         require __DIR__ . '/../views/freeagent/order-panel.phtml';
