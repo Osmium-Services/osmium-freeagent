@@ -225,10 +225,10 @@ class FreeagentService
     {
         $response = $this->callApi(method: 'GET', path: 'categories');
 
-        return \array_map(static fn(array $item): array => [
+        return \array_values(\array_map(static fn(array $item): array => [
             'url' => (string) $item['url'],
             'name' => \trim(($item['nominal_code'] ?? '') . ' ' . ($item['description'] ?? '')),
-        ], $response['income_categories'] ?? []);
+        ], $response['income_categories'] ?? []));
     }
 
     /**
@@ -274,7 +274,7 @@ class FreeagentService
     private function contactFields(string $name, string $email): array
     {
         $name = \trim($name) ?: $email;
-        $parts = \preg_split('/\s+/', $name, 2);
+        $parts = \preg_split('/\s+/', $name, 2) ?: [$name];
 
         $singleWord = \count($parts) < 2;
         if ($singleWord) return ['organisation_name' => \mb_substr($name, 0, 200), 'email' => $email];
@@ -413,6 +413,7 @@ class FreeagentService
             'User-Agent: ' . self::USER_AGENT,
         ];
 
+        /** @var array<int, mixed> $options */
         $options = [
             CURLOPT_URL => $this->host . '/v2/' . $path,
             CURLOPT_CUSTOMREQUEST => $method,

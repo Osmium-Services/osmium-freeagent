@@ -18,7 +18,7 @@ class FreeagentOrderSync
     /**
      * order.panels handler.
      *
-     * @param array{order: array<string, mixed>, osmium: object} $payload
+     * @param array{order: array<string, mixed>, osmium: object{dataSource: \Osmium\Core\Library\OsmiumPDO}} $payload
      */
     public static function orderPanel(array $payload): string
     {
@@ -43,7 +43,7 @@ class FreeagentOrderSync
     /**
      * order.action handler. Returns null for actions that aren't ours.
      *
-     * @param array{action: string, orderId: int, input: array<string, mixed>, osmium: object, admin?: object} $payload
+     * @param array{action: string, orderId: int, input: array<string, mixed>, osmium: \Osmium\Core\Osmium, admin?: object{model: object{changelog: \Osmium\Modules\Admin\Models\Changelog}}} $payload
      * @throws \RuntimeException when the push is refused or fails
      * @return array<string, mixed>|null
      */
