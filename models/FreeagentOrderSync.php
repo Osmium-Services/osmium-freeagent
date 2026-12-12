@@ -54,6 +54,9 @@ class FreeagentOrderSync
 
         $osmium = $payload['osmium'];
         $db = $osmium->dataSource;
+        $noDatabase = $db === null;
+        if ($noDatabase) throw new \LogicException('Database is not available.');
+
         $orderId = $payload['orderId'];
 
         $order = self::loadOrder($db, $orderId);

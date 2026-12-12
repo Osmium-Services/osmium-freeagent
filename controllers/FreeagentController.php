@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Freeagent\Controllers;
 
+use Osmium\Core\Library\Header;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\Freeagent\Models\FreeagentConfig;
 use Osmium\Services\Freeagent\Models\FreeagentService;
@@ -65,7 +67,7 @@ class FreeagentController extends AdminController
         $state = \bin2hex(\random_bytes(16));
         $_SESSION[self::STATE_SESSION_KEY] = $state;
 
-        $this->osmium->header->redirect(targetURL: $this->freeagent()->getAuthorizationUrl(state: $state));
+        $this->header()->redirect(targetURL: $this->freeagent()->getAuthorizationUrl(state: $state));
     }
 
     /**
@@ -204,7 +206,7 @@ class FreeagentController extends AdminController
      */
     private function freeagent(): FreeagentService
     {
-        return FreeagentConfig::buildService($this->osmium->dataSource);
+        return FreeagentConfig::buildService($this->database());
     }
 
     private function suggestedRedirectUri(): string
@@ -218,5 +220,27 @@ class FreeagentController extends AdminController
     {
         $_SESSION[self::FLASH_KEY] = ['type' => $type, 'text' => $text];
         $this->redirect('settings/freeagent/');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
+    }
+
+    private function header(): Header
+    {
+        $header = $this->osmium->header;
+        $isMissing = $header === null;
+        if ($isMissing) {
+            throw new \LogicException('Header is not available.');
+        }
+
+        return $header;
     }
 }
