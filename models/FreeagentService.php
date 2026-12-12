@@ -454,7 +454,7 @@ class FreeagentService
      * ({"errors":[{"message":...}]}, {"errors":{"field":[...]}}, {"message":...})
      * and otherwise returns the raw body.
      */
-    private function extractErrorMessage(array $decoded): ?string
+    private function extractErrorMessage(array $decoded): string
     {
         $errors = $decoded['errors'] ?? null;
 
