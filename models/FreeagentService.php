@@ -66,6 +66,8 @@ class FreeagentService
     /**
      * Exchange an authorization code for tokens, read the company's name, and
      * persist the connection. Called from the OAuth callback.
+     *
+     * @return array{companyName: string}
      */
     public function completeAuthorization(string $code): array
     {
@@ -93,6 +95,8 @@ class FreeagentService
 
     /**
      * The currently connected company, or null if never connected.
+     *
+     * @return array<string, mixed>|null
      */
     public function getConnection(): ?array
     {
@@ -172,6 +176,9 @@ class FreeagentService
     /**
      * Exchange a code or refresh token for a new access token. FreeAgent
      * takes the client credentials as HTTP Basic auth.
+     *
+     * @param array<string, mixed> $parameters
+     * @return array<string, mixed>
      */
     private function requestToken(array $parameters): array
     {
@@ -212,7 +219,7 @@ class FreeagentService
     /**
      * Income categories, for the settings dropdown.
      *
-     * @return array [['url', 'name'], ...]
+     * @return list<array{url: string, name: string}> [['url', 'name'], ...]
      */
     public function listIncomeCategories(): array
     {
@@ -261,6 +268,8 @@ class FreeagentService
     /**
      * A contact needs an organisation name, or both first and last name.
      * A single word goes in as the organisation name.
+     *
+     * @return array<string, string>
      */
     private function contactFields(string $name, string $email): array
     {
@@ -277,8 +286,8 @@ class FreeagentService
      * Create a sales invoice for a contact and mark it as sent, which makes
      * it an open (unpaid) invoice. FreeAgent always creates invoices as drafts.
      *
-     * @param array $lineItems Each item: ['description', 'quantity', 'unitAmount', 'itemType']
-     * @return array ['invoiceUrl', 'invoiceNumber', 'markedSent', 'markError']
+     * @param list<array{description: mixed, itemType: mixed, quantity: int|float, unitAmount: float}> $lineItems Each item: ['description', 'quantity', 'unitAmount', 'itemType']
+     * @return array{invoiceUrl: string, invoiceNumber: mixed, markedSent: bool, markError: string|null} ['invoiceUrl', 'invoiceNumber', 'markedSent', 'markError']
      */
     public function createInvoice(
         string $contactUrl,
@@ -335,6 +344,8 @@ class FreeagentService
 
     /**
      * Confirm the connection still works by fetching the company.
+     *
+     * @return array{success: bool, message: string, company?: string}
      */
     public function testConnection(): array
     {
@@ -373,6 +384,8 @@ class FreeagentService
      * token first if it's about to expire.
      *
      * @throws \Exception On curl failure, malformed JSON, or an API error
+     * @param array<string, mixed>|null $body
+     * @return array<string, mixed>
      */
     private function callApi(string $method, string $path, ?array $body = null): array
     {
@@ -384,6 +397,10 @@ class FreeagentService
         );
     }
 
+    /**
+     * @param array<string, mixed>|null $body
+     * @return array<string, mixed>
+     */
     private function request(
         string $method,
         string $path,
@@ -453,6 +470,8 @@ class FreeagentService
      * documented on the pages checked, so this accepts the common shapes
      * ({"errors":[{"message":...}]}, {"errors":{"field":[...]}}, {"message":...})
      * and otherwise returns the raw body.
+     *
+     * @param array<mixed> $decoded
      */
     private function extractErrorMessage(array $decoded): string
     {

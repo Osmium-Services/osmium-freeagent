@@ -104,7 +104,7 @@ class FreeagentController extends AdminController
     /**
      * Action endpoint - disconnect and test_connection.
      */
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -180,6 +180,8 @@ class FreeagentController extends AdminController
     /**
      * The income categories for the settings dropdown. A failure
      * (expired link, FreeAgent down) shows as a message instead of breaking the page.
+     *
+     * @return array{categories: list<array{url: string, name: string}>, error: string|null}
      */
     private function loadLookups(bool $connected): array
     {

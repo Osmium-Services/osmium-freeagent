@@ -18,7 +18,7 @@ class FreeagentOrderSync
     /**
      * order.panels handler.
      *
-     * @param array{order: array, osmium: object} $payload
+     * @param array{order: array<string, mixed>, osmium: object} $payload
      */
     public static function orderPanel(array $payload): string
     {
@@ -43,8 +43,9 @@ class FreeagentOrderSync
     /**
      * order.action handler. Returns null for actions that aren't ours.
      *
-     * @param array{action: string, orderId: int, input: array, osmium: object, admin?: object} $payload
+     * @param array{action: string, orderId: int, input: array<string, mixed>, osmium: object, admin?: object} $payload
      * @throws \RuntimeException when the push is refused or fails
+     * @return array<string, mixed>|null
      */
     public static function orderAction(array $payload): ?array
     {
@@ -159,6 +160,7 @@ class FreeagentOrderSync
         }
     }
 
+    /** @return array<string, mixed>|null */
     private static function findInvoice(\Osmium\Core\Library\OsmiumPDO $db, int $orderId): ?array
     {
         $db->query("SELECT invoice_url, invoice_number, synced_at FROM {$db->tablePrefix()}freeagent_invoices WHERE order_id = :id LIMIT 1");
@@ -167,6 +169,7 @@ class FreeagentOrderSync
         return $db->single() ?: null;
     }
 
+    /** @param array{invoiceUrl: string, invoiceNumber: mixed} $invoice */
     private static function recordInvoice(\Osmium\Core\Library\OsmiumPDO $db, int $orderId, array $invoice): void
     {
         $db->query(
@@ -179,6 +182,7 @@ class FreeagentOrderSync
         $db->execute();
     }
 
+    /** @return array<string, mixed>|null */
     private static function loadOrder(\Osmium\Core\Library\OsmiumPDO $db, int $orderId): ?array
     {
         $db->query("SELECT * FROM {$db->tablePrefix()}shop_orders WHERE id = :id LIMIT 1");
@@ -187,6 +191,7 @@ class FreeagentOrderSync
         return $db->single() ?: null;
     }
 
+    /** @return list<array<string, mixed>> */
     private static function loadItems(\Osmium\Core\Library\OsmiumPDO $db, int $orderId): array
     {
         $db->query("SELECT * FROM {$db->tablePrefix()}shop_order_items WHERE order_id = :id ORDER BY id ASC");
